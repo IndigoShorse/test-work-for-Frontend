@@ -50,6 +50,7 @@
                       v-model="newTaskTitle"
                       label="Новая задача"
                       :rules="[value => !!value || 'Введите текст задачи']"
+                      maxLength="255"
                       variant="outlined"
                       validate-on="submit"
                       density="comfortable"
