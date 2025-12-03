@@ -150,15 +150,17 @@ const currentFilter = ref<'all' | 'active' | 'completed'>('all')
 const pendingDeletions = ref<Set<number>>(new Set())
 const deletionTimers = ref<Record<number, DeletionTimer>>({})
 
+const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 const formatDate = (date: Date | null) => {
   if (!date) return '—'
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(date))
+  return dateFormatter.format(new Date(date))
 }
 
 const filteredTasks = computed(() => {
