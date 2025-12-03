@@ -333,8 +333,8 @@ const cancelDeletion = (id: number) => {
 
   const timer = deletionTimers.value[id]
   if (timer) {
+    clearInterval(timer.timerId)
     delete deletionTimers.value[id]
-
   }
 }
 
