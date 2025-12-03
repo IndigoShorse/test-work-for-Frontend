@@ -24,7 +24,7 @@
                       variant="tonal"
                       class="mr-2"
                     >
-                      Все ({{ tasks.length }})
+                      Все ({{ taskStats.total }})
                     </v-btn>
                     <v-btn
                       @click="currentFilter = 'active'"
@@ -32,7 +32,7 @@
                       variant="tonal"
                       class="mr-2"
                     >
-                      Активные ({{ tasks.filter(t => !t.completed).length }})
+                      Активные ({{ taskStats.active }})
                     </v-btn>
                     <v-btn
                       @click="currentFilter = 'completed'"
@@ -40,7 +40,7 @@
                       variant="tonal"
                       class="mr-2"
                     >
-                      Завершенные ({{ tasks.filter(t => t.completed).length }})
+                      Завершенные ({{ taskStats.completed }})
                     </v-btn>
                   </div>
 
