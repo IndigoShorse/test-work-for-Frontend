@@ -51,6 +51,7 @@
                       label="Новая задача"
                       :rules="[value => !!value || 'Введите текст задачи']"
                       variant="outlined"
+                      validate-on="submit"
                       density="comfortable"
                     />
                     <v-btn type="submit" color="primary" class="mt-2">Добавить</v-btn>
