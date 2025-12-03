@@ -135,8 +135,20 @@ interface DeletionTimer {
   timeLeft: number
 }
 
-const tasks = ref<any[]>([])
-const userTasks = ref<any[]>([])
+interface IUserTask {
+  id: number
+  title: string
+  completed: boolean
+  createdAt: Date
+  completedAt: Date | null
+}
+
+interface ITask extends IUserTask {
+  updatedAt: Date
+}
+
+const tasks = ref<ITask[]>([])
+const userTasks = ref<IUserTask[]>([])
 const newTaskTitle = ref('')
 const currentFilter = ref<'all' | 'active' | 'completed'>('all')
 const userFilter = ref<'all' | 'active'>('all')
@@ -268,7 +280,7 @@ const loadUserTasks = async () => {
 const addTask = () => {
   if (!newTaskTitle.value.trim()) return
 
-  const newTask: any = {
+  const newTask: ITask = {
     id: Date.now(),
     title: newTaskTitle.value,
     completed: false,
