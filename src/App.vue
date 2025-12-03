@@ -135,7 +135,8 @@ interface DeletionTimer {
   timeLeft: number
 }
 
-interface IUserTask {
+interface ITask {
+  updatedAt: Date
   id: number
   title: string
   completed: boolean
@@ -143,15 +144,9 @@ interface IUserTask {
   completedAt: Date | null
 }
 
-interface ITask extends IUserTask {
-  updatedAt: Date
-}
-
 const tasks = ref<ITask[]>([])
-const userTasks = ref<IUserTask[]>([])
 const newTaskTitle = ref('')
 const currentFilter = ref<'all' | 'active' | 'completed'>('all')
-const userFilter = ref<'all' | 'active'>('all')
 const pendingDeletions = ref<Set<number>>(new Set())
 const deletionTimers = ref<Record<number, DeletionTimer>>({})
 
@@ -181,13 +176,6 @@ const filteredTasks = computed(() => {
     default:
       return tasks.value
   }
-})
-
-const filteredUserTasks = computed(() => {
-  if (userFilter.value === 'active') {
-    return userTasks.value.filter(t => !t.completed)
-  }
-  return userTasks.value
 })
 
 const taskStats = computed(() => {
@@ -237,39 +225,6 @@ const loadTasks = async () => {
   ]
 }
 
-const loadUserTasks = async () => {
-  await new Promise(resolve => setTimeout(resolve, 200))
-  userTasks.value = [
-    {
-      id: 101,
-      title: 'Подготовить отчет',
-      completed: true,
-      createdAt: new Date('2024-02-01T10:00:00'),
-      completedAt: new Date('2024-02-05T15:30:00')
-    },
-    {
-      id: 102,
-      title: 'Создать презентацию',
-      completed: false,
-      createdAt: new Date('2024-02-10T09:15:00'),
-      completedAt: null
-    },
-    {
-      id: 103,
-      title: 'Провести митинг',
-      completed: false,
-      createdAt: new Date('2024-02-12T11:00:00'),
-      completedAt: null
-    },
-    {
-      id: 104,
-      title: 'Код ревью',
-      completed: true,
-      createdAt: new Date('2024-02-08T14:20:00'),
-      completedAt: new Date('2024-02-09T16:45:00')
-    }
-  ]
-}
 
 const addTask = () => {
   if (!newTaskTitle.value.trim()) return
@@ -342,7 +297,6 @@ const handleResize = () => {
 
 onMounted(() => {
   loadTasks()
-  loadUserTasks()
 
   window.addEventListener('keypress', handleKeyPress)
   window.addEventListener('resize', handleResize)
