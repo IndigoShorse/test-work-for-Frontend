@@ -128,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
+import {ref, computed, onMounted} from 'vue'
 
 interface DeletionTimer {
   timerId: number
@@ -281,24 +281,8 @@ const cancelDeletion = (id: number) => {
   }
 }
 
-const handleKeyPress = () => {
-  console.log('Key pressed')
-}
-
-const handleResize = () => {
-  console.log('Resize event')
-}
-
 onMounted(() => {
   loadTasks()
-
-  window.addEventListener('keypress', handleKeyPress)
-  window.addEventListener('resize', handleResize)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('keypress', handleKeyPress)
-  window.removeEventListener('resize', handleResize)
 })
 
 </script>
