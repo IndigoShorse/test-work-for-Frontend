@@ -113,7 +113,7 @@
                       <p>Активных: {{ tasks.filter(t => !t.completed).length }}</p>
                       <p>Завершенных: {{ tasks.filter(t => t.completed).length }}</p>
                       <p>Процент завершения:
-                        {{ (tasks.filter(t => t.completed).length / tasks.length * 100).toFixed(1) }}%
+                        {{ getCompletionPercentage }}%
                       </p>
                     </v-card-text>
                   </v-card>
@@ -170,12 +170,6 @@ const getCompletionPercentage = () => {
   if (tasks.value.length === 0) return 0
   const completed = tasks.value.filter(t => t.completed).length
   return (completed / tasks.value.length * 100).toFixed(1)
-}
-
-const calculateCompletionRate = () => {
-  if (userTasks.value.length === 0) return 0
-  const completed = userTasks.value.filter(t => t.completed).length
-  return (completed / userTasks.value.length * 100).toFixed(1)
 }
 
 const filteredTasks = computed(() => {
