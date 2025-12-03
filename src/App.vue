@@ -3,7 +3,7 @@
     <v-app-bar color="white" density="compact">
       <object
         class="logo ml-12 mr-4"
-        data="https://storage.yandexcloud.net/forlogo/logo.svg" 
+        data="https://storage.yandexcloud.net/forlogo/logo.svg"
       />
       <v-app-bar-title>Управление задачами</v-app-bar-title>
     </v-app-bar>
@@ -16,9 +16,9 @@
               <v-row>
                 <v-col cols="12">
                   <h1 class="text-h4 mb-4">Мои задачи</h1>
-                  
+
                   <div class="filter-section mb-4">
-                    <v-btn 
+                    <v-btn
                       @click="currentFilter = 'all'"
                       :class="{ 'bg-primary': currentFilter === 'all' }"
                       variant="tonal"
@@ -26,7 +26,7 @@
                     >
                       Все ({{ tasks.length }})
                     </v-btn>
-                    <v-btn 
+                    <v-btn
                       @click="currentFilter = 'active'"
                       :class="{ 'bg-primary': currentFilter === 'active' }"
                       variant="tonal"
@@ -34,7 +34,7 @@
                     >
                       Активные ({{ tasks.filter(t => !t.completed).length }})
                     </v-btn>
-                    <v-btn 
+                    <v-btn
                       @click="currentFilter = 'completed'"
                       :class="{ 'bg-primary': currentFilter === 'completed' }"
                       variant="tonal"
@@ -64,8 +64,8 @@
                           density="comfortable"
                         />
                       </template>
-                      
-                      <v-list-item-title 
+
+                      <v-list-item-title
                         :class="{ 'text-decoration-line-through text-grey': task.completed }"
                         class="font-weight-medium"
                       >
@@ -75,16 +75,16 @@
                         Создано: {{ formatDate(task.createdAt) }}
                         | Обновлено: {{ formatDate(task.updatedAt) }}
                         <span v-if="task.completed">
-                          | Завершено: {{ formatTaskDate(task.completedAt) }}
+                          | Завершено: {{ formatDate(task.completedAt) }}
                         </span>
                       </v-list-item-subtitle>
-                      
+
                       <template v-slot:append>
                         <div v-if="pendingDeletions.has(task.id)" class="deletion-pending">
                           <v-chip color="error" size="small" class="mr-2">
                             Удаление через {{ deletionTimers[task.id]?.timeLeft || 10 }}
                           </v-chip>
-                          <v-btn 
+                          <v-btn
                             @click="cancelDeletion(task.id)"
                             variant="text"
                             color="warning"
@@ -93,9 +93,9 @@
                             Отмена
                           </v-btn>
                         </div>
-                        <v-btn 
+                        <v-btn
                           v-else
-                          icon 
+                          icon
                           @click="startDeletion(task.id)"
                           variant="text"
                           color="error"
@@ -112,7 +112,7 @@
                       <p>Всего задач: {{ tasks.length }}</p>
                       <p>Активных: {{ tasks.filter(t => !t.completed).length }}</p>
                       <p>Завершенных: {{ tasks.filter(t => t.completed).length }}</p>
-                      <p>Процент завершения: 
+                      <p>Процент завершения:
                         {{ (tasks.filter(t => t.completed).length / tasks.length * 100).toFixed(1) }}%
                       </p>
                     </v-card-text>
@@ -265,20 +265,9 @@ const loadUserTasks = async () => {
   ]
 }
 
-const formatTaskDate = (date: Date | null) => {
-  if (!date) return '—'
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(new Date(date))
-}
-
 const addTask = () => {
   if (!newTaskTitle.value.trim()) return
-  
+
   const newTask: any = {
     id: Date.now(),
     title: newTaskTitle.value,
@@ -287,7 +276,7 @@ const addTask = () => {
     updatedAt: new Date(),
     completedAt: null
   }
-  
+
   tasks.value.push(newTask)
   newTaskTitle.value = ''
 }
@@ -303,15 +292,15 @@ const toggleTask = (id: number) => {
 
 const startDeletion = (id: number) => {
   pendingDeletions.value.add(id)
-  
+
   const timerId = window.setInterval(() => {
     if (deletionTimers.value[id]) {
       deletionTimers.value[id].timeLeft--
-      
+
       if (deletionTimers.value[id].timeLeft <= 0) {
         tasks.value = tasks.value.filter(t => t.id !== id)
         pendingDeletions.value.delete(id)
-        
+
         const timer = deletionTimers.value[id]
         if (timer) {
           clearInterval(timer.timerId)
@@ -320,7 +309,7 @@ const startDeletion = (id: number) => {
       }
     }
   }, 1000)
-  
+
   deletionTimers.value[id] = {
     timerId,
     timeLeft: 10
@@ -329,11 +318,11 @@ const startDeletion = (id: number) => {
 
 const cancelDeletion = (id: number) => {
   pendingDeletions.value.delete(id)
-  
+
   const timer = deletionTimers.value[id]
   if (timer) {
     delete deletionTimers.value[id]
-    
+
   }
 }
 
@@ -380,7 +369,7 @@ onMounted(() => {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .filter-section button {
     width: 100%;
     margin-bottom: 8px;
