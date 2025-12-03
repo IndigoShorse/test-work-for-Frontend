@@ -109,11 +109,11 @@
 
                   <v-card class="mt-6">
                     <v-card-text>
-                      <p>Всего задач: {{ tasks.length }}</p>
-                      <p>Активных: {{ tasks.filter(t => !t.completed).length }}</p>
-                      <p>Завершенных: {{ tasks.filter(t => t.completed).length }}</p>
+                      <p>Всего задач: {{ taskStats.total }}</p>
+                      <p>Активных: {{ taskStats.active }}</p>
+                      <p>Завершенных: {{ taskStats.completed }}</p>
                       <p>Процент завершения:
-                        {{ getCompletionPercentage }}%
+                        {{ taskStats.percentage }}%
                       </p>
                     </v-card-text>
                   </v-card>
@@ -145,7 +145,7 @@ interface ITask {
 }
 
 const tasks = ref<ITask[]>([])
-const newTaskTitle = ref('')
+const newTaskTitle = ref<string>('')
 const currentFilter = ref<'all' | 'active' | 'completed'>('all')
 const pendingDeletions = ref<Set<number>>(new Set())
 const deletionTimers = ref<Record<number, DeletionTimer>>({})
@@ -159,12 +159,6 @@ const formatDate = (date: Date | null) => {
     hour: '2-digit',
     minute: '2-digit'
   }).format(new Date(date))
-}
-
-const getCompletionPercentage = () => {
-  if (tasks.value.length === 0) return 0
-  const completed = tasks.value.filter(t => t.completed).length
-  return (completed / tasks.value.length * 100).toFixed(1)
 }
 
 const filteredTasks = computed(() => {
