@@ -176,7 +176,6 @@ const filteredTasks = computed(() => {
 })
 
 const taskStats = computed(() => {
-  console.log('Пересчет taskStats')
   const total = tasks.value.length
   const active = tasks.value.filter(t => !t.completed).length
   const completed = tasks.value.filter(t => t.completed).length
