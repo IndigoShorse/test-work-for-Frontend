@@ -1,11 +1,14 @@
 import {computed, ref} from "vue"
 import type { ITask, DeletionTimer } from "@/types/task"
+import {useTaskFeed} from "@/composables/useTaskFeed.ts";
 
 export function useTasks() {
 
   const tasks = ref<ITask[]>([])
   const deletionTimers = ref<Record<number, DeletionTimer>>({})
   const currentFilter = ref<'all' | 'active' | 'completed'>('all')
+
+  const {feed, addFeedRecord} = useTaskFeed()
 
   const filteredTasks = computed(() => {
     switch (currentFilter.value) {
@@ -75,6 +78,7 @@ export function useTasks() {
     }
 
     tasks.value.push(newTask)
+    addFeedRecord("created", newTask.title)
   }
 
   const toggleTask = (id: number) => {
@@ -83,6 +87,8 @@ export function useTasks() {
       task.completed = !task.completed
       task.updatedAt = new Date()
       task.completedAt = task.completed ? new Date() : null
+
+      addFeedRecord(task.completed ? "completed" : "uncompleted", task.title)
     }
   }
 
@@ -93,6 +99,10 @@ export function useTasks() {
         deletionTimers.value[id].timeLeft--
 
         if (deletionTimers.value[id].timeLeft <= 0) {
+          const taskToDelete = tasks.value.find(task => task.id === id)
+          if (taskToDelete) {
+            addFeedRecord("deleted", taskToDelete.title)
+          }
           tasks.value = tasks.value.filter(t => t.id !== id)
 
           const timer = deletionTimers.value[id]
@@ -115,6 +125,11 @@ export function useTasks() {
     if (timer) {
       clearInterval(timer.timerId)
       delete deletionTimers.value[id]
+
+      const task = tasks.value.find(t => t.id === id)
+      if (task) {
+        addFeedRecord("cancel-delete", task.title)
+      }
     }
   }
 
@@ -124,6 +139,7 @@ export function useTasks() {
     currentFilter,
     filteredTasks,
     taskStats,
+    feed,
 
     loadTasks,
     addTask,

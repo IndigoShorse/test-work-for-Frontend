@@ -41,6 +41,8 @@
                     :total="taskStats.total"
                     :percentage="taskStats.percentage"
                   />
+
+                  <TaskFeed :feed="feed" />
                 </v-col>
               </v-row>
             </v-container>
@@ -52,18 +54,20 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {onMounted, watch} from 'vue'
 import TaskFilters from "@/components/task/TaskFilters.vue"
 import TaskForm from "@/components/task/TaskForm.vue";
 import TaskList from "@/components/task/TaskList.vue";
 import TaskStatsBlock from "@/components/task/TaskStatsBlock.vue";
 import { useTasks } from "@/composables/useTasks"
+import TaskFeed from "@/components/task/TaskFeed.vue";
 
 const {
   deletionTimers,
   currentFilter,
   filteredTasks,
   taskStats,
+  feed,
 
   loadTasks,
   addTask,
