@@ -6,6 +6,7 @@
 
 // Plugins
 import { registerPlugins } from '@/plugins'
+import '@/assets/styles/task.css'
 
 // Components
 import App from './App.vue'
