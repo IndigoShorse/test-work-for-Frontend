@@ -6,3 +6,8 @@ export interface ITask {
   createdAt: Date
   completedAt: Date | null
 }
+
+export interface DeletionTimer {
+  timerId: number
+  timeLeft: number
+}

@@ -1,6 +1,5 @@
-import type { ITask } from "@/types/task"
-import type { DeletionTimer } from "@/types/timer"
-import {computed, onMounted, ref} from "vue";
+import {computed, ref} from "vue"
+import type { ITask, DeletionTimer } from "@/types/task"
 
 export function useTasks() {
 
