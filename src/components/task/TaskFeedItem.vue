@@ -23,11 +23,11 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { formatAction, formatDate } from "@/utils/format"
-import type { FeedRecord } from "@/types/feed.ts"
+import type { IFeedRecord } from "@/types/feed.ts"
 
-const props = defineProps<FeedRecord>()
+const props = defineProps<IFeedRecord>()
 
-const iconMap: Record<FeedRecord["action"], string> = {
+const iconMap: Record<IFeedRecord["action"], string> = {
   created: "mdi-plus-circle-outline",
   completed: "mdi-check-circle-outline",
   uncompleted: "mdi-restore",
@@ -35,7 +35,7 @@ const iconMap: Record<FeedRecord["action"], string> = {
   "cancel-delete": "mdi-cancel",
 }
 
-const colorMap: Record<FeedRecord["action"], string> = {
+const colorMap: Record<IFeedRecord["action"], string> = {
   created: "primary",
   completed: "green",
   uncompleted: "orange",

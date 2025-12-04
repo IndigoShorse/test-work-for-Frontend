@@ -19,10 +19,10 @@
 </template>
 
 <script setup lang="ts">
-import type { FeedRecord } from "@/types/feed.ts"
+import type { IFeedRecord } from "@/types/feed.ts"
 import TaskFeedItem from "@/components/task/TaskFeedItem.vue";
 
 defineProps<{
-  feed: FeedRecord[]
+  feed: IFeedRecord[]
 }>()
 </script>

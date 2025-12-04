@@ -1,8 +1,8 @@
 import {ref} from "vue"
-import type {FeedAction, FeedRecord} from "@/types/feed.ts"
+import type {FeedAction, IFeedRecord} from "@/types/feed.ts"
 
 export function useTaskFeed() {
-  const feed = ref<FeedRecord[]>([])
+  const feed = ref<IFeedRecord[]>([])
 
   const addFeedRecord = (action: FeedAction, title: string) => {
     const shortTitle = title.length > 40 ? title.slice(0, 40) + "..." : title

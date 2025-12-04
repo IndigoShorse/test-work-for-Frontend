@@ -1,4 +1,4 @@
-export interface FeedRecord {
+export interface IFeedRecord {
   action: string
   title: string
   timestamp: Date
