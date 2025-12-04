@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, watch} from 'vue'
+import {onMounted} from 'vue'
 import TaskFilters from "@/components/task/TaskFilters.vue"
 import TaskForm from "@/components/task/TaskForm.vue";
 import TaskList from "@/components/task/TaskList.vue";
