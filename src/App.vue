@@ -18,108 +18,29 @@
                 <v-col cols="12">
                   <h1 class="text-h4 mb-4">Мои задачи</h1>
 
-                  <div class="filter-section mb-4">
-                    <v-btn
-                      @click="currentFilter = 'all'"
-                      :class="{ 'bg-primary': currentFilter === 'all' }"
-                      variant="tonal"
-                      class="mr-2"
-                    >
-                      Все ({{ taskStats.total }})
-                    </v-btn>
-                    <v-btn
-                      @click="currentFilter = 'active'"
-                      :class="{ 'bg-primary': currentFilter === 'active' }"
-                      variant="tonal"
-                      class="mr-2"
-                    >
-                      Активные ({{ taskStats.active }})
-                    </v-btn>
-                    <v-btn
-                      @click="currentFilter = 'completed'"
-                      :class="{ 'bg-primary': currentFilter === 'completed' }"
-                      variant="tonal"
-                      class="mr-2"
-                    >
-                      Завершенные ({{ taskStats.completed }})
-                    </v-btn>
-                  </div>
+                  <TaskFilters
+                    v-model="currentFilter"
+                    :total="taskStats.total"
+                    :active="taskStats.active"
+                    :completed="taskStats.completed"
+                  />
 
-                  <v-form @submit.prevent="addTask" class="mb-6">
-                    <v-text-field
-                      v-model="newTaskTitle"
-                      label="Новая задача"
-                      :rules="[value => !!value || 'Введите текст задачи']"
-                      maxLength="255"
-                      variant="outlined"
-                      validate-on="submit"
-                      density="comfortable"
-                    />
-                    <v-btn type="submit" color="primary" class="mt-2">Добавить</v-btn>
-                  </v-form>
+                  <TaskForm @submit="addTask"/>
 
-                  <v-list lines="two" class="elevation-1 rounded">
-                    <v-list-item v-for="task in filteredTasks" :key="task.id">
-                      <template v-slot:prepend>
-                        <v-checkbox
-                          :model-value="task.completed"
-                          @update:model-value="toggleTask(task.id)"
-                          density="comfortable"
-                        />
-                      </template>
+                  <TaskList
+                    :tasks="filteredTasks"
+                    :timers="Object.fromEntries(Object.entries(deletionTimers).map(([id, t]) => [id, t.timeLeft]))"
+                    @toggle="toggleTask"
+                    @delete="startDeletion"
+                    @cancel="cancelDeletion"
+                  />
 
-                      <v-list-item-title
-                        :class="{ 'text-decoration-line-through text-grey': task.completed }"
-                        class="font-weight-medium"
-                      >
-                        {{ task.title }}
-                      </v-list-item-title>
-                      <v-list-item-subtitle>
-                        Создано: {{ formatDate(task.createdAt) }}
-                        | Обновлено: {{ formatDate(task.updatedAt) }}
-                        <span v-if="task.completed">
-                          | Завершено: {{ formatDate(task.completedAt) }}
-                        </span>
-                      </v-list-item-subtitle>
-
-                      <template v-slot:append>
-                        <div v-if="pendingDeletions.has(task.id)" class="deletion-pending">
-                          <v-chip color="error" size="small" class="mr-2">
-                            Удаление через {{ deletionTimers[task.id]?.timeLeft || 10 }}
-                          </v-chip>
-                          <v-btn
-                            @click="cancelDeletion(task.id)"
-                            variant="text"
-                            color="warning"
-                            size="small"
-                          >
-                            Отмена
-                          </v-btn>
-                        </div>
-                        <v-btn
-                          v-else
-                          icon
-                          @click="startDeletion(task.id)"
-                          variant="text"
-                          color="error"
-                          size="small"
-                        >
-                          <v-icon>mdi-delete</v-icon>
-                        </v-btn>
-                      </template>
-                    </v-list-item>
-                  </v-list>
-
-                  <v-card class="mt-6">
-                    <v-card-text>
-                      <p>Всего задач: {{ taskStats.total }}</p>
-                      <p>Активных: {{ taskStats.active }}</p>
-                      <p>Завершенных: {{ taskStats.completed }}</p>
-                      <p>Процент завершения:
-                        {{ taskStats.percentage }}%
-                      </p>
-                    </v-card-text>
-                  </v-card>
+                  <TaskStatsBlock
+                    :active="taskStats.active"
+                    :completed="taskStats.completed"
+                    :total="taskStats.total"
+                    :percentage="taskStats.percentage"
+                  />
                 </v-col>
               </v-row>
             </v-container>
@@ -132,6 +53,10 @@
 
 <script setup lang="ts">
 import {ref, computed, onMounted} from 'vue'
+import TaskFilters from "@/components/task/TaskFilters.vue"
+import TaskForm from "@/components/task/TaskForm.vue";
+import TaskList from "@/components/task/TaskList.vue";
+import TaskStatsBlock from "@/components/task/TaskStatsBlock.vue";
 
 interface DeletionTimer {
   timerId: number
@@ -148,23 +73,9 @@ interface ITask {
 }
 
 const tasks = ref<ITask[]>([])
-const newTaskTitle = ref<string>('')
 const currentFilter = ref<'all' | 'active' | 'completed'>('all')
-const pendingDeletions = ref<Set<number>>(new Set())
 const deletionTimers = ref<Record<number, DeletionTimer>>({})
 
-const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-const formatDate = (date: Date | null) => {
-  if (!date) return '—'
-  return dateFormatter.format(new Date(date))
-}
 
 const filteredTasks = computed(() => {
   switch (currentFilter.value) {
@@ -182,7 +93,7 @@ const taskStats = computed(() => {
   const active = tasks.value.filter(t => !t.completed).length
   const completed = tasks.value.filter(t => t.completed).length
   const percentage = total > 0 ? (completed / total * 100).toFixed(1) : '0'
-  return { total, active, completed, percentage }
+  return {total, active, completed, percentage}
 })
 
 const loadTasks = async () => {
@@ -224,12 +135,10 @@ const loadTasks = async () => {
 }
 
 
-const addTask = () => {
-  if (!newTaskTitle.value.trim()) return
-
+const addTask = (title: string) => {
   const newTask: ITask = {
     id: Date.now(),
-    title: newTaskTitle.value,
+    title,
     completed: false,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -237,7 +146,6 @@ const addTask = () => {
   }
 
   tasks.value.push(newTask)
-  newTaskTitle.value = ''
 }
 
 const toggleTask = (id: number) => {
@@ -250,7 +158,6 @@ const toggleTask = (id: number) => {
 }
 
 const startDeletion = (id: number) => {
-  pendingDeletions.value.add(id)
 
   const timerId = window.setInterval(() => {
     if (deletionTimers.value[id]) {
@@ -258,7 +165,6 @@ const startDeletion = (id: number) => {
 
       if (deletionTimers.value[id].timeLeft <= 0) {
         tasks.value = tasks.value.filter(t => t.id !== id)
-        pendingDeletions.value.delete(id)
 
         const timer = deletionTimers.value[id]
         if (timer) {
@@ -276,8 +182,6 @@ const startDeletion = (id: number) => {
 }
 
 const cancelDeletion = (id: number) => {
-  pendingDeletions.value.delete(id)
-
   const timer = deletionTimers.value[id]
   if (timer) {
     clearInterval(timer.timerId)
