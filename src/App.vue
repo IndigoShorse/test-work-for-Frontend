@@ -290,37 +290,3 @@ onMounted(() => {
 })
 
 </script>
-
-<style scoped>
-.logo {
-  width: 50px;
-  height: 50px;
-}
-
-.filter-section {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.deletion-pending {
-  display: flex;
-  align-items: center;
-}
-
-.text-decoration-line-through {
-  text-decoration: line-through;
-}
-
-@media (max-width: 960px) {
-  .filter-section {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .filter-section button {
-    width: 100%;
-    margin-bottom: 8px;
-  }
-}
-</style>
