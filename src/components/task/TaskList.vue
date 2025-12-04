@@ -15,15 +15,8 @@
 
 <script setup lang="ts">
 import TaskItem from "@/components/task/TaskItem.vue";
+import type {ITask} from "@/types/task.ts";
 
-interface ITask {
-  updatedAt: Date
-  id: number
-  title: string
-  completed: boolean
-  createdAt: Date
-  completedAt: Date | null
-}
 
 defineProps<{
   tasks: ITask[]

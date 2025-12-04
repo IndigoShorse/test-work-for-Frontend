@@ -57,20 +57,8 @@ import TaskFilters from "@/components/task/TaskFilters.vue"
 import TaskForm from "@/components/task/TaskForm.vue";
 import TaskList from "@/components/task/TaskList.vue";
 import TaskStatsBlock from "@/components/task/TaskStatsBlock.vue";
-
-interface DeletionTimer {
-  timerId: number
-  timeLeft: number
-}
-
-interface ITask {
-  updatedAt: Date
-  id: number
-  title: string
-  completed: boolean
-  createdAt: Date
-  completedAt: Date | null
-}
+import type {ITask} from "@/types/task.ts";
+import type {DeletionTimer} from "@/types/timer.ts";
 
 const tasks = ref<ITask[]>([])
 const currentFilter = ref<'all' | 'active' | 'completed'>('all')

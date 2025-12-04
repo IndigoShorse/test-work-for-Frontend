@@ -52,15 +52,7 @@
 </template>
 
 <script setup lang="ts">
-
-interface ITask {
-  updatedAt: Date
-  id: number
-  title: string
-  completed: boolean
-  createdAt: Date
-  completedAt: Date | null
-}
+import type {ITask} from "@/types/task.ts";
 
 defineProps<{
   task: ITask
