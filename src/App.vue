@@ -61,6 +61,7 @@ import TaskList from "@/components/task/TaskList.vue";
 import TaskStatsBlock from "@/components/task/TaskStatsBlock.vue";
 import { useTasks } from "@/composables/useTasks"
 import TaskFeed from "@/components/task/TaskFeed.vue";
+import {useTaskFeed} from "@/composables/useTaskFeed.ts";
 
 const {
   deletionTimers,
@@ -73,10 +74,12 @@ const {
   addTask,
   toggleTask,
   startDeletion,
-  cancelDeletion
+  cancelDeletion,
+  loadTaskFeed,
 } = useTasks()
 
 onMounted(() => {
   loadTasks()
+  loadTaskFeed()
 })
 </script>

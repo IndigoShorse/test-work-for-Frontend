@@ -1,4 +1,4 @@
-import {ref} from "vue"
+import {ref, watch} from "vue"
 import type {FeedAction, IFeedRecord} from "@/types/feed.ts"
 
 export function useTaskFeed() {
@@ -13,5 +13,20 @@ export function useTaskFeed() {
     })
   }
 
-  return { feed, addFeedRecord }
+  const saveTaskFeed = (newFeed: IFeedRecord[]) => {
+    localStorage.setItem("task-feed", JSON.stringify(newFeed))
+  }
+
+  const loadTaskFeed = () => {
+    const raw: string | null = localStorage.getItem('task-feed')
+    if (raw) {
+      feed.value = JSON.parse(raw)
+    }
+  }
+
+  watch(feed, (newFeed: IFeedRecord[]) => {
+      saveTaskFeed(newFeed)
+  }, {deep: true})
+
+  return { feed, addFeedRecord, loadTaskFeed, saveTaskFeed }
 }

@@ -1,4 +1,4 @@
-import {computed, ref} from "vue"
+import {computed, ref, watch} from "vue"
 import type { ITask, DeletionTimer } from "@/types/task"
 import {useTaskFeed} from "@/composables/useTaskFeed.ts";
 
@@ -8,7 +8,7 @@ export function useTasks() {
   const deletionTimers = ref<Record<number, DeletionTimer>>({})
   const currentFilter = ref<'all' | 'active' | 'completed'>('all')
 
-  const {feed, addFeedRecord} = useTaskFeed()
+  const {feed, addFeedRecord, loadTaskFeed} = useTaskFeed()
 
   const filteredTasks = computed(() => {
     switch (currentFilter.value) {
@@ -30,41 +30,45 @@ export function useTasks() {
   })
 
   const loadTasks = async () => {
-    await new Promise(resolve => setTimeout(resolve, 300))
-    tasks.value = [
-      {
-        id: 1,
-        title: 'Изучить Vue 3 Composition API',
-        completed: true,
-        createdAt: new Date('2024-01-15'),
-        updatedAt: new Date('2024-01-20'),
-        completedAt: new Date('2024-01-20')
-      },
-      {
-        id: 2,
-        title: 'Написать тестовое задание',
-        completed: false,
-        createdAt: new Date('2024-02-01'),
-        updatedAt: new Date('2024-02-01'),
-        completedAt: null
-      },
-      {
-        id: 3,
-        title: 'Рефакторинг legacy кода',
-        completed: false,
-        createdAt: new Date('2024-02-10'),
-        updatedAt: new Date('2024-02-10'),
-        completedAt: null
-      },
-      {
-        id: 4,
-        title: 'Изучить Pinia и лучшие практики',
-        completed: true,
-        createdAt: new Date('2024-01-25'),
-        updatedAt: new Date('2024-01-30'),
-        completedAt: new Date('2024-01-30')
-      }
-    ]
+    const raw: string | null = localStorage.getItem('task-list')
+    if (raw) {
+      tasks.value = JSON.parse(raw)
+    } else {
+      tasks.value = [
+        {
+          id: 1,
+          title: 'Изучить Vue 3 Composition API',
+          completed: true,
+          createdAt: new Date('2024-01-15'),
+          updatedAt: new Date('2024-01-20'),
+          completedAt: new Date('2024-01-20')
+        },
+        {
+          id: 2,
+          title: 'Написать тестовое задание',
+          completed: false,
+          createdAt: new Date('2024-02-01'),
+          updatedAt: new Date('2024-02-01'),
+          completedAt: null
+        },
+        {
+          id: 3,
+          title: 'Рефакторинг legacy кода',
+          completed: false,
+          createdAt: new Date('2024-02-10'),
+          updatedAt: new Date('2024-02-10'),
+          completedAt: null
+        },
+        {
+          id: 4,
+          title: 'Изучить Pinia и лучшие практики',
+          completed: true,
+          createdAt: new Date('2024-01-25'),
+          updatedAt: new Date('2024-01-30'),
+          completedAt: new Date('2024-01-30')
+        }
+      ]
+    }
   }
 
   const addTask = (title: string) => {
@@ -133,6 +137,14 @@ export function useTasks() {
     }
   }
 
+  const saveTasks = (tasks: ITask[]) => {
+    localStorage.setItem("task-list", JSON.stringify(tasks))
+  }
+
+  watch(tasks, (newTasks: ITask[]) => {
+    saveTasks(newTasks)
+  }, {deep: true})
+
   return {
     tasks,
     deletionTimers,
@@ -145,6 +157,7 @@ export function useTasks() {
     addTask,
     toggleTask,
     startDeletion,
-    cancelDeletion
+    cancelDeletion,
+    loadTaskFeed
   }
 }
